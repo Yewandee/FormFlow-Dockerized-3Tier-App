@@ -52,6 +52,22 @@ docker compose -f docker-compose.prod.yml ps
 Changing `IMAGE_TAG` to a previous known-good SHA tag and running the same three
 commands rolls the application back without deleting the PostgreSQL volume.
 
+## Continuous integration
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs the frontend
+lint and build plus the backend tests for every push and pull request to `main`.
+After a successful push to `main`, it publishes both application images with
+the immutable tag `sha-<full-git-commit-sha>`.
+
+Configure the following repository setting before running the workflow:
+
+- Repository variable `DOCKERHUB_USERNAME`: the Docker Hub account name.
+- Repository secret `DOCKERHUB_TOKEN`: a Docker Hub access token with read and
+  write permission.
+
+The workflow does not store credentials in the repository and does not publish
+images for pull requests.
+
 ## Run the projects during development
 
 You do not need Docker or PostgreSQL while learning and testing the frontend and backend. In one terminal, start the backend:
