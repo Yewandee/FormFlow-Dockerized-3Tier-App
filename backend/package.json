@@ -1,0 +1,18 @@
+{
+  "name": "formflow-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env --watch src/dev-server.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "latest",
+    "helmet": "latest",
+    "pg": "latest",
+    "zod": "latest"
+  }
+}
+
