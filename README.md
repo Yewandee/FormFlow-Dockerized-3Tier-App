@@ -28,6 +28,30 @@ docker compose down
 
 To deliberately remove the local database volume as well, run `docker compose down --volumes`.
 
+## Run a versioned production release
+
+The local `docker-compose.yml` builds the application images from source. The
+production definition, `docker-compose.prod.yml`, instead pulls immutable images
+from Docker Hub so a Linux VM runs the exact release produced by CI.
+
+Set these additional values in the VM's untracked `.env` file:
+
+```dotenv
+DOCKERHUB_USERNAME=your-docker-hub-username
+IMAGE_TAG=sha-<full-git-commit-sha>
+```
+
+Then deploy that release:
+
+```bash
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml ps
+```
+
+Changing `IMAGE_TAG` to a previous known-good SHA tag and running the same three
+commands rolls the application back without deleting the PostgreSQL volume.
+
 ## Run the projects during development
 
 You do not need Docker or PostgreSQL while learning and testing the frontend and backend. In one terminal, start the backend:
@@ -55,19 +79,6 @@ FormFlow API listening on port 3000 using memory storage
 ```
 
 This memory mode is only a learning convenience. Docker Compose explicitly sets `DATA_STORE=postgres`, so the final three-tier application persists submissions in PostgreSQL.
-
-### Optional: test the local backend against PostgreSQL
-
-When you are ready to study the database connection—but before containerizing the frontend and backend—copy `.env.example` to `.env`, replace its example password, and start only PostgreSQL:
-
-```powershell
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d database
-$env:DATA_STORE = "postgres"
-cd backend
-npm start
-```
-
-The development override binds PostgreSQL only to `127.0.0.1:5432`. Remove the temporary PowerShell variable with `Remove-Item Env:DATA_STORE` before returning to memory mode.
 
 ## API endpoints
 
